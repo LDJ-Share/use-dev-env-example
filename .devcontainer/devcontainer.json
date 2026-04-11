@@ -51,7 +51,8 @@
         "stylelint.vscode-stylelint",
         "teamsdevapp.vscode-ai-foundry",
         "yzhang.markdown-all-in-one",
-        "nefrob.vscode-just-syntax"
+        "nefrob.vscode-just-syntax",
+        "johnpapa.vscode-peacock"
       ],
       "settings": {
         "editor.codeActionsOnSave": {
