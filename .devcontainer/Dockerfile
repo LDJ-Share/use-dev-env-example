@@ -6,38 +6,6 @@ ARG USERNAME=dev
 
 USER root
 
-# Install basic development tools and iptables/ipset
-RUN apt-get update && apt-get install -y --no-install-recommends \
-  less \
-  git \
-  procps \
-  sudo \
-  fzf \
-  zsh \
-  man-db \
-  unzip \
-  gnupg2 \
-  gh \
-  iptables \
-  ipset \
-  iproute2 \
-  dnsutils \
-  aggregate \
-  jq \
-  nano \
-  vim \
-  htop \
-  && apt-get clean && rm -rf /var/lib/apt/lists/*
-
-# ARG USER_UID=1001
-# ARG USER_GID=1001
-
-# # Remap dev user UID/GID to match host user, then fix /home/dev ownership.
-# # Done before any tool installs so the chown is fast (nearly empty home dir).
-# RUN groupmod -g $USER_GID dev && \
-#   usermod -u $USER_UID dev && \
-#   chown -R dev:dev /home/dev
-
 # Persist bash history
 RUN SNIPPET="export PROMPT_COMMAND='history -a' && export HISTFILE=/commandhistory/.bash_history" \
   && mkdir /commandhistory \
@@ -54,9 +22,6 @@ RUN mkdir -p /workspace && \
 WORKDIR /workspace
 
 USER dev
-
-RUN dotnet tool install -g JetBrains.ReSharper.GlobalTools
-RUN export PATH="$PATH:/home/dev/.dotnet/tools"
 
 ENV SHELL=/bin/zsh
 ENV EDITOR=nvim
