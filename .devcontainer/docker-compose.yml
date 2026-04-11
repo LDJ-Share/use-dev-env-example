@@ -25,7 +25,11 @@ x-podman:
 
 services:
   dev-env:
-    image: ${DEV_ENV_IMAGE:-ghcr.io/ldj-share/dotfiles/dev-env:latest}
+    build:
+      context: ..
+      dockerfile: .devcontainer/Dockerfile
+      args:
+        TZ: ${TZ:-America/Chicago}
     init: true
     working_dir: /workspace
     environment:
@@ -34,9 +38,13 @@ services:
       - /bin/zsh
       - -lc
       - /workspace/.devcontainer/configure-ollama-endpoint.sh && exec sleep infinity
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
     volumes:
       - ..:/workspace
       - dev-cache:/home/dev/.cache
+      - commandhistory:/commandhistory
     networks:
       - ai-net
     depends_on:
@@ -49,6 +57,7 @@ services:
     environment:
       OLLAMA_HOST: 0.0.0.0:11434
       OLLAMA_KEEP_ALIVE: 24h
+      OLLAMA_CONTEXT_LENGTH: 2560000
     healthcheck:
       test: ["CMD", "ollama", "ls"]
       interval: 10s
@@ -75,5 +84,6 @@ networks:
     external: true
 
 volumes:
+  commandhistory:
   ollama-data:
   dev-cache:
