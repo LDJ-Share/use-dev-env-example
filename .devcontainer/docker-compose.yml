@@ -1,0 +1,79 @@
+# Air-gapped AI dev environment — compose-first deployment
+#
+# Default path: compose-internal Ollama sidecar on CPU via http://ollama:11434
+#
+# Optional overrides (copy .env.example to .env and uncomment as needed):
+# - Pin a specific image version with DEV_ENV_IMAGE / OLLAMA_IMAGE
+# - Use a Windows host Ollama with OLLAMA_HOST=http://10.10.10.10:11434
+# - Add GPU support: uncomment the `deploy` block in the ollama service
+#   after completing cuda-prep on the target machine
+#
+# Air-gap workflow (see main repo README for full steps):
+# 1. Optional GPU staging: `bash ./cuda-prep.sh` or `pwsh -File .\cuda-prep.ps1`
+# 2. Export the bundle: `bash ./image-export.sh`
+# 3. Transfer the generated `.tar.gz` and `SHA256SUMS` into the air gap
+# 4. Restore on the offline machine: `bash ./image-import.sh ./airgap-dev-env.tar.gz`
+# 5. `docker compose up -d`, then reopen this folder in VS Code
+
+# Use a unique project name to avoid conflicts with other compose projects
+# on the same host, or comment out to let it derive from the directory name.
+# name: example-dev-env
+
+x-podman:
+  in_pod: false
+  default_net_name: ai-net
+
+services:
+  dev-env:
+    image: ${DEV_ENV_IMAGE:-ghcr.io/ldj-share/dotfiles/dev-env:latest}
+    init: true
+    working_dir: /workspace
+    environment:
+      OLLAMA_HOST: ${OLLAMA_HOST:-http://ollama:11434}
+    command:
+      - /bin/zsh
+      - -lc
+      - /workspace/.devcontainer/configure-ollama-endpoint.sh && exec sleep infinity
+    volumes:
+      - ..:/workspace
+      - dev-cache:/home/dev/.cache
+    networks:
+      - ai-net
+    depends_on:
+      ollama:
+        condition: service_healthy
+
+  ollama:
+    image: ${OLLAMA_IMAGE:-ollama/ollama:0.20.3}
+    init: true
+    environment:
+      OLLAMA_HOST: 0.0.0.0:11434
+      OLLAMA_KEEP_ALIVE: 24h
+    healthcheck:
+      test: ["CMD", "ollama", "ls"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+    volumes:
+      - ollama-data:/root/.ollama
+    networks:
+      - ai-net
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+networks:
+  ai-net:
+    name: ai-net
+    driver: bridge
+    internal: false
+    external: true
+
+volumes:
+  ollama-data:
+  dev-cache:
