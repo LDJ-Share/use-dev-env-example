@@ -81,7 +81,7 @@ networks:
     name: ai-net
     driver: bridge
     internal: false
-    external: true
+    external: false
 
 volumes:
   commandhistory:

@@ -52,7 +52,9 @@
         "teamsdevapp.vscode-ai-foundry",
         "yzhang.markdown-all-in-one",
         "nefrob.vscode-just-syntax",
-        "johnpapa.vscode-peacock"
+        "johnpapa.vscode-peacock",
+        "dreamcatcher45.podmanager",
+        "nilpatel.title"
       ],
       "settings": {
         "editor.codeActionsOnSave": {
